@@ -19,19 +19,19 @@ Item {
     return screens.length ? screens[0] : null
   }
 
-  HudConfig { id: config }
+  HudConfig { id: hudConfig }
   OmarchyPalette { id: palette }
   VoxtypeState { id: voxtype }
   AudioBridge {
-    id: audio
+    id: audioBridge
     bridgeEnabled: voxtype.listening
   }
 
   StrandsSurface {
     daemonState: voxtype.daemonState
     suppressed: voxtype.osdSuppressed
-    audio: audio
-    config: config
+    audio: audioBridge
+    config: hudConfig
     paletteSource: palette
     targetScreen: root.focusedScreen
   }
