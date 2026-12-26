@@ -2,16 +2,16 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-PLUGIN_ID="io.github.sh3nron.aura-voxtype-hud"
+PLUGIN_ID="eduardo.siri-voxtype"
 PLUGIN_DIR="$HOME/.config/omarchy/plugins/$PLUGIN_ID"
 VOXTYPE_CONFIG="${VOXTYPE_CONFIG:-$HOME/.config/voxtype/config.toml}"
-HUD_CONFIG="$HOME/.config/voxtype/aura-strands-hud.json"
-STATE_DIR="${AURA_VOXTYPE_STATE_DIR:-$HOME/.local/state/aura-voxtype-hud}"
+HUD_CONFIG="$HOME/.config/voxtype/siri-voxtype.json"
+STATE_DIR="${SIRI_VOXTYPE_STATE_DIR:-$HOME/.local/state/siri-voxtype}"
 UPSTREAM_COMMIT="0e69e737242df1d257b4e5e399b01ae1d7901375"
 UPSTREAM_URL="https://raw.githubusercontent.com/DavidHDev/react-bits/$UPSTREAM_COMMIT/public/r/Strands-JS-CSS.json"
-UPSTREAM_SHA256="${AURA_STRANDS_SHA256:-118c460fe92845a331b052c81201d6ae22ee039c029841de06ebc798c953599b}"
+UPSTREAM_SHA256="${SIRI_STRANDS_SHA256:-118c460fe92845a331b052c81201d6ae22ee039c029841de06ebc798c953599b}"
 UPSTREAM_LICENSE_URL="https://raw.githubusercontent.com/DavidHDev/react-bits/$UPSTREAM_COMMIT/LICENSE.md"
-UPSTREAM_LICENSE_SHA256="${AURA_STRANDS_LICENSE_SHA256:-f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9}"
+UPSTREAM_LICENSE_SHA256="${SIRI_STRANDS_LICENSE_SHA256:-f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9}"
 UPSTREAM_MAX_BYTES=65536
 LICENSE_MAX_BYTES=8192
 QSB="${QSB:-/usr/lib/qt6/bin/qsb}"
@@ -62,15 +62,15 @@ version="$(voxtype --version | awk '{print $NF}')"
   exit 1
 }
 
-if [[ "$ROOT_DIR" != "$PLUGIN_DIR" ]]; then
-  echo "Expected the marketplace checkout at: $PLUGIN_DIR" >&2
-  echo "Install it first with: omarchy plugin add <repository-url> --yes" >&2
+if [[ "$(readlink -f -- "$PLUGIN_DIR")" != "$ROOT_DIR" ]]; then
+  echo "Not linked as a plugin yet. Run:" >&2
+  echo "  ln -s \"$ROOT_DIR\" \"$PLUGIN_DIR\" && omarchy-shell shell rescanPlugins" >&2
   exit 1
 fi
 
 if [[ "$ASSUME_YES" != true ]]; then
   [[ -t 0 ]] || { echo "No terminal for confirmation; pass --yes" >&2; exit 1; }
-  read -r -p "Disable Voxtype's stock OSD and activate Aura Voxtype HUD? [Y/n] " answer
+  read -r -p "Disable Voxtype's stock OSD and activate Siri Voxtype? [Y/n] " answer
   [[ ${answer:-Y} =~ ^[Yy]([Ee][Ss])?$ ]] || exit 0
 fi
 
@@ -79,9 +79,9 @@ if [[ "$DRY_RUN" == true ]]; then
   exit 0
 fi
 
-upstream_tmp="$(mktemp "${TMPDIR:-/tmp}/aura-strands-upstream.XXXXXX")"
-license_tmp="$(mktemp "${TMPDIR:-/tmp}/aura-strands-license.XXXXXX")"
-generated_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aura-strands-generated.XXXXXX")"
+upstream_tmp="$(mktemp "${TMPDIR:-/tmp}/siri-strands-upstream.XXXXXX")"
+license_tmp="$(mktemp "${TMPDIR:-/tmp}/siri-strands-license.XXXXXX")"
+generated_tmp="$(mktemp -d "${TMPDIR:-/tmp}/siri-strands-generated.XXXXXX")"
 backup_dir=""
 tmp_state=""
 tmp_config=""
@@ -103,13 +103,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if [[ -n ${AURA_STRANDS_SOURCE_FILE:-} ]]; then
-  cp -- "$AURA_STRANDS_SOURCE_FILE" "$upstream_tmp"
+if [[ -n ${SIRI_STRANDS_SOURCE_FILE:-} ]]; then
+  cp -- "$SIRI_STRANDS_SOURCE_FILE" "$upstream_tmp"
 else
   download_pinned "$UPSTREAM_URL" "$upstream_tmp" "$UPSTREAM_MAX_BYTES" "React Bits Strands"
 fi
-if [[ -n ${AURA_STRANDS_LICENSE_FILE:-} ]]; then
-  cp -- "$AURA_STRANDS_LICENSE_FILE" "$license_tmp"
+if [[ -n ${SIRI_STRANDS_LICENSE_FILE:-} ]]; then
+  cp -- "$SIRI_STRANDS_LICENSE_FILE" "$license_tmp"
 else
   download_pinned "$UPSTREAM_LICENSE_URL" "$license_tmp" "$LICENSE_MAX_BYTES" "React Bits license"
 fi
@@ -123,11 +123,11 @@ stamp="$(date +%Y%m%d%H%M%S)"
 mkdir -p "$STATE_DIR/backups" "$(dirname -- "$HUD_CONFIG")"
 backup_dir="$(mktemp -d "$STATE_DIR/backups/$stamp.XXXXXX")"
 cp -a -- "$VOXTYPE_CONFIG" "$backup_dir/config.toml"
-[[ -e "$HUD_CONFIG" ]] && cp -a -- "$HUD_CONFIG" "$backup_dir/aura-strands-hud.json"
+[[ -e "$HUD_CONFIG" ]] && cp -a -- "$HUD_CONFIG" "$backup_dir/siri-voxtype.json"
 
 state_file="$STATE_DIR/install-state"
-tmp_state="$(mktemp "${TMPDIR:-/tmp}/aura-voxtype-state.XXXXXX")"
-tmp_config="$(mktemp "${TMPDIR:-/tmp}/aura-voxtype-config.XXXXXX")"
+tmp_state="$(mktemp "${TMPDIR:-/tmp}/siri-voxtype-state.XXXXXX")"
+tmp_config="$(mktemp "${TMPDIR:-/tmp}/siri-voxtype-config.XXXXXX")"
 
 python3 - "$VOXTYPE_CONFIG" "$tmp_config" "$tmp_state" <<'PY'
 from pathlib import Path
@@ -177,10 +177,9 @@ mkdir -p "$STATE_DIR"
 
 omarchy plugin enable "$PLUGIN_ID" >/dev/null
 systemctl --user restart voxtype.service
-omarchy restart shell >/dev/null
 committed=true
 
-echo "Aura Voxtype HUD installed with the $PALETTE palette."
+echo "Siri Voxtype installed with the $PALETTE palette."
 echo "Backup: $backup_dir"
 echo "Configuration: $HUD_CONFIG"
 echo "Pinned React Bits source and license: $STATE_DIR/upstream"

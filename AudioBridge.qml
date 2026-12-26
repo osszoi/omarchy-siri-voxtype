@@ -20,7 +20,7 @@ Item {
       if (typeof message.vad !== "number" && typeof message.vad !== "boolean") return
       vad = !!message.vad
     } catch (error) {
-      console.warn("aura-voxtype-hud: ignored malformed audio frame")
+      console.warn("siri-voxtype: ignored malformed audio frame")
     }
   }
 

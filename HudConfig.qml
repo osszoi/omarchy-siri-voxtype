@@ -5,7 +5,7 @@ import Quickshell.Io
 QtObject {
   id: root
 
-  readonly property string path: Quickshell.env("HOME") + "/.config/voxtype/aura-strands-hud.json"
+  readonly property string path: Quickshell.env("HOME") + "/.config/voxtype/siri-voxtype.json"
   property var values: defaults()
 
   function defaults() {
@@ -91,7 +91,7 @@ QtObject {
     try {
       values = normalize(JSON.parse(text || "{}"))
     } catch (error) {
-      console.warn("aura-voxtype-hud: invalid config; using defaults:", error)
+      console.warn("siri-voxtype: invalid config; using defaults:", error)
       values = defaults()
     }
   }

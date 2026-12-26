@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PLUGIN_ID="io.github.sh3nron.aura-voxtype-hud"
+PLUGIN_ID="eduardo.siri-voxtype"
 VOXTYPE_CONFIG="${VOXTYPE_CONFIG:-$HOME/.config/voxtype/config.toml}"
-HUD_CONFIG="$HOME/.config/voxtype/aura-strands-hud.json"
-STATE_DIR="${AURA_VOXTYPE_STATE_DIR:-$HOME/.local/state/aura-voxtype-hud}"
+HUD_CONFIG="$HOME/.config/voxtype/siri-voxtype.json"
+STATE_DIR="${SIRI_VOXTYPE_STATE_DIR:-$HOME/.local/state/siri-voxtype}"
 STATE_FILE="$STATE_DIR/install-state"
 ASSUME_YES=false
 
 [[ ${1:-} == --yes || ${1:-} == -y ]] && ASSUME_YES=true
 if [[ "$ASSUME_YES" != true ]]; then
   [[ -t 0 ]] || { echo "No terminal for confirmation; pass --yes" >&2; exit 1; }
-  read -r -p "Restore the previous Voxtype OSD state and remove Aura HUD runtime config? [Y/n] " answer
+  read -r -p "Restore the previous Voxtype OSD state and remove Siri Voxtype runtime config? [Y/n] " answer
   [[ ${answer:-Y} =~ ^[Yy]([Ee][Ss])?$ ]] || exit 0
 fi
 
@@ -23,11 +23,11 @@ stamp="$(date +%Y%m%d%H%M%S)"
 mkdir -p "$STATE_DIR/uninstall-backups"
 backup_dir="$(mktemp -d "$STATE_DIR/uninstall-backups/$stamp.XXXXXX")"
 [[ -e "$VOXTYPE_CONFIG" ]] && cp -a -- "$VOXTYPE_CONFIG" "$backup_dir/config.toml"
-[[ -e "$HUD_CONFIG" ]] && cp -a -- "$HUD_CONFIG" "$backup_dir/aura-strands-hud.json"
+[[ -e "$HUD_CONFIG" ]] && cp -a -- "$HUD_CONFIG" "$backup_dir/siri-voxtype.json"
 
 if [[ -f "$STATE_FILE" && -f "$VOXTYPE_CONFIG" ]]; then
   prior="$(sed -n '1p' "$STATE_FILE")"
-  tmp_config="$(mktemp "${TMPDIR:-/tmp}/aura-voxtype-uninstall.XXXXXX")"
+  tmp_config="$(mktemp "${TMPDIR:-/tmp}/siri-voxtype-uninstall.XXXXXX")"
   trap 'rm -f -- "$tmp_config"' EXIT
   python3 - "$VOXTYPE_CONFIG" "$tmp_config" "$prior" <<'PY'
 from pathlib import Path
@@ -59,5 +59,5 @@ rm -rf -- "$STATE_DIR/generated" "$STATE_DIR/upstream"
 systemctl --user restart voxtype.service
 omarchy restart shell >/dev/null
 
-echo "Aura Voxtype HUD removed. Backup: $backup_dir"
-echo "Now remove the checkout with: omarchy plugin remove $PLUGIN_ID --yes"
+echo "Siri Voxtype removed. Backup: $backup_dir"
+echo "Now remove the link: rm ~/.config/omarchy/plugins/$PLUGIN_ID"

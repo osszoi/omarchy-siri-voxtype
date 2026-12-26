@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.sh3nron.aura-voxtype-hud",
-  "name": "Aura Voxtype HUD",
+  "id": "eduardo.siri-voxtype",
+  "name": "Siri Voxtype",
   "version": "1.0.2",
-  "author": "Yeshuah Franco",
+  "author": "eduardo (fork of Sh3nron/omarchy-aura-voxtype-hud)",
   "license": "MIT",
   "description": "A voice-reactive Omarchy HUD that locally acquires and builds React Bits Strands.",
   "kinds": ["service"],
   "keepLoaded": true,
   "entryPoints": {
     "service": "Service.qml"
-  }
+  },
+  "homepage": "https://github.com/osszoi/omarchy-siri-voxtype"
 }

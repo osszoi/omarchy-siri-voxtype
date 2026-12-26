@@ -10,7 +10,7 @@ python3 -m json.tool "$ROOT/default-config.json" >/dev/null
 python3 -m json.tool "$ROOT/original-config.json" >/dev/null
 python3 -m json.tool "$ROOT/tests/fixtures/strands-shape.json" >/dev/null
 
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/aura-voxtype-tests.XXXXXX")"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/siri-voxtype-tests.XXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 python3 "$ROOT/tools/build-upstream.py" "$ROOT/tests/fixtures/strands-shape.json" "$tmp/generated"
 "$QSB" --qt6 --qsbversion 65 -O -o "$tmp/strands.qsb" "$tmp/generated/strands.frag"

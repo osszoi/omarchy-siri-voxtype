@@ -9,7 +9,7 @@ Item {
   property real elapsed: 0
   property size contentResolution: Qt.size(width, height)
   readonly property var settings: config ? config.values : ({})
-  readonly property string shaderDir: Quickshell.env("HOME") + "/.local/state/aura-voxtype-hud/generated"
+  readonly property string shaderDir: Quickshell.env("HOME") + "/.local/state/siri-voxtype/generated"
   readonly property var activeColors: settings.paletteMode === "omarchy" && paletteSource
     ? [paletteSource.orange, paletteSource.magenta, paletteSource.cyan]
     : (settings.colors || ["#F97316", "#7C3AED", "#06B6D4"])

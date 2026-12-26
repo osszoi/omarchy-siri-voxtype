@@ -1,12 +1,12 @@
 <div align="center">
 
-# Aura Voxtype HUD
+# Siri Voxtype
 
 **React Bits Strands, locally adapted into a voice-reactive Voxtype HUD for Omarchy Quattro.**
 
 Transparent, cardless, theme-aware, and rendered directly inside the existing Omarchy shell.
 
-![Aura Voxtype HUD preview](preview.png)
+![Siri Voxtype preview](preview.png)
 
 *The full React Bits flow, rendered natively in the Omarchy shell.*
 
@@ -19,6 +19,11 @@ Transparent, cardless, theme-aware, and rendered directly inside the existing Om
 [How it works](#how-it-works)
 
 </div>
+
+Fork of [Sh3nron/omarchy-aura-voxtype-hud](https://github.com/Sh3nron/omarchy-aura-voxtype-hud) (MIT),
+renamed to `eduardo.siri-voxtype`. Differences from upstream: it installs from a symlink to a normal
+clone, setup no longer restarts the Omarchy shell, and the audio and config ids no longer shadow the
+surface properties they feed (on some Qt versions that left the HUD without audio or settings).
 
 ---
 
@@ -43,36 +48,37 @@ Transparent, cardless, theme-aware, and rendered directly inside the existing Om
 
 ## Install
 
-Add the plugin and run the reviewed setup script:
-
 ```sh
-omarchy plugin add https://github.com/Sh3nron/omarchy-aura-voxtype-hud.git --yes
-~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud/setup.sh --yes
+git clone https://github.com/osszoi/omarchy-siri-voxtype.git
+cd omarchy-siri-voxtype
+ln -s "$PWD" ~/.config/omarchy/plugins/eduardo.siri-voxtype
+omarchy-shell shell rescanPlugins
+./setup.sh --yes
 ```
 
-Setup downloads a pinned React Bits Strands registry artifact and its license directly from the upstream repository, verifies both SHA-256 hashes, converts the shaders for Qt, and compiles them under `~/.local/state/aura-voxtype-hud/`. It then creates timestamped backups, disables only Voxtype's stock OSD, enables this plugin, and restarts Voxtype and the Omarchy shell.
+Setup downloads a pinned React Bits Strands registry artifact and its license directly from the upstream repository, verifies both SHA-256 hashes, converts the shaders for Qt, and compiles them under `~/.local/state/siri-voxtype/`. It then creates timestamped backups, disables only Voxtype's stock OSD, enables this plugin, and restarts Voxtype.
 
 To install with the original React Bits demo palette instead of the community theme-aware default:
 
 ```sh
-~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud/setup.sh --palette original
+./setup.sh --palette original
 ```
 
 Preview setup without changing anything:
 
 ```sh
-~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud/setup.sh --dry-run --yes
+./setup.sh --dry-run --yes
 ```
 
 ## Voice response
 
-Press and hold F9 as usual. Before speech, Aura keeps the strands restrained but visibly alive. The first detected words ease the effect into the original React Bits motion. A two-second speech gate carries the full flow naturally across pauses between phrases; sustained silence then settles it back toward the listening state. Releasing F9 starts transcription and ends with a soft 800 ms fade instead of removing the surface abruptly.
+Press and hold F9 as usual. Before speech, it keeps the strands restrained but visibly alive. The first detected words ease the effect into the original React Bits motion. A two-second speech gate carries the full flow naturally across pauses between phrases; sustained silence then settles it back toward the listening state. Releasing F9 starts transcription and ends with a soft 800 ms fade instead of removing the surface abruptly.
 
 Raw microphone amplitude never bends the geometry directly. Voice activity controls a smoothed flow envelope, which prevents individual syllables from opening and closing the strands like lips.
 
 ## Configure
 
-Edit `~/.config/voxtype/aura-strands-hud.json`. Changes reload live.
+Edit `~/.config/voxtype/siri-voxtype.json`. Changes reload live.
 
 `paletteMode` accepts:
 
@@ -87,34 +93,35 @@ Voice behavior is controlled by `audioResponse`, `voiceHangMs`, `flowAttackMs`, 
 ## Update
 
 ```sh
-omarchy plugin update io.github.sh3nron.aura-voxtype-hud --yes
-~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud/setup.sh --yes
+git pull
+./setup.sh --yes
+omarchy restart shell
 ```
 
 Your existing HUD configuration is left untouched.
 
 ## Remove
 
-Run the uninstaller before removing the marketplace checkout:
+Run the uninstaller before removing the link:
 
 ```sh
-~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud/uninstall.sh
-omarchy plugin remove io.github.sh3nron.aura-voxtype-hud --yes
+./uninstall.sh
+rm ~/.config/omarchy/plugins/eduardo.siri-voxtype
 ```
 
-Uninstall restores the pre-install value of `[osd].enabled` when that setting still belongs to Aura, removes all locally downloaded and generated React Bits files, backs up the customized HUD configuration, disables the plugin, and restarts Voxtype and Omarchy shell. Backups remain under `~/.local/state/aura-voxtype-hud/`.
+Uninstall restores the pre-install value of `[osd].enabled` when that setting still belongs to this plugin, removes all locally downloaded and generated React Bits files, backs up the customized HUD configuration, disables the plugin, and restarts Voxtype and Omarchy shell. Backups remain under `~/.local/state/siri-voxtype/`.
 
 ## Troubleshooting
 
-**Both HUDs appear:** rerun `setup.sh`; Voxtype's `[osd].enabled` must be `false` while Aura owns presentation.
+**Both HUDs appear:** rerun `setup.sh`; Voxtype's `[osd].enabled` must be `false` while this plugin owns presentation.
 
-**No HUD appears:** confirm `voxtype status`, `/usr/bin/voxtype-audio-bridge`, `~/.local/state/aura-voxtype-hud/generated/strands.frag.qsb`, and `omarchy plugin list --json`. Then rerun `setup.sh --yes`.
+**No HUD appears:** confirm `voxtype status`, `/usr/bin/voxtype-audio-bridge`, `~/.local/state/siri-voxtype/generated/strands.frag.qsb`, and `omarchy plugin list --json`. Then rerun `setup.sh --yes`.
 
 **The plugin fails to load:** validate it with:
 
 ```sh
-omarchy plugin validate ~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud
-/usr/lib/qt6/bin/qmllint -I /usr/share/omarchy/shell ~/.config/omarchy/plugins/io.github.sh3nron.aura-voxtype-hud/*.qml
+omarchy plugin validate ~/.config/omarchy/plugins/eduardo.siri-voxtype
+/usr/lib/qt6/bin/qmllint -I /usr/share/omarchy/shell ~/.config/omarchy/plugins/eduardo.siri-voxtype/*.qml
 ```
 
 ## Visual reference and licensing
@@ -123,7 +130,7 @@ The renderer is David Haz's [React Bits Strands](https://reactbits.dev/animation
 
 ## How it works
 
-Aura runs as a lightweight service inside the existing Omarchy Quickshell process. It watches Voxtype's state file, reads normalized microphone frames from `voxtype-audio-bridge`, and renders a transparent input-free layer on the focused monitor.
+It runs as a lightweight service inside the existing Omarchy Quickshell process. It watches Voxtype's state file, reads normalized microphone frames from `voxtype-audio-bridge`, and renders a transparent input-free layer on the focused monitor.
 
 Setup downloads an immutable Strands registry artifact directly from the upstream repository and verifies its SHA-256 hash. The included source-free converter extracts the upstream shaders, changes only the Qt shader ABI and coordinate plumbing, and compiles local `.qsb` packages. Neither the downloaded source nor generated shaders are committed to this repository.
 
